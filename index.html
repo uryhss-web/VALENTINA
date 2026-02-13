@@ -1,21 +1,233 @@
-function drawTree(){
-
- let centerX = canvas.width/2;
- let baseY = ground;
-
- // Tronco más natural (ancho abajo)
- ctx.fillStyle="#5a2d0c";
- ctx.beginPath();
- ctx.moveTo(centerX-35, baseY);
- ctx.bezierCurveTo(centerX-50, baseY-80, centerX-25, baseY-180, centerX-10, baseY-260);
- ctx.lineTo(centerX+10, baseY-260);
- ctx.bezierCurveTo(centerX+25, baseY-180, centerX+50, baseY-80, centerX+35, baseY);
- ctx.closePath();
- ctx.fill();
-
- // Ramas principales
- drawBranch(centerX, baseY-260, -0.9, 140, 7);
- drawBranch(centerX, baseY-260, -0.3, 160, 7);
- drawBranch(centerX, baseY-260, 0.3, 160, 7);
- drawBranch(centerX, baseY-260, 0.9, 140, 7);
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>San Valentína 💖</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:white;
+  color:#222;
+  font-family:Arial, sans-serif;
 }
+
+#frase{
+  position:absolute;
+  left:40px;
+  top:25%;
+  font-size:28px;
+  width:320px;
+  line-height:1.4;
+  color:#d6336c;
+  text-shadow:0 0 8px #ffb3c6;
+  z-index:2;
+}
+
+#mensaje{
+  position:absolute;
+  left:40px;
+  top:45%;
+  font-size:34px;
+  color:#ff006e;
+  text-shadow:0 0 10px #ff85a1;
+  z-index:2;
+}
+
+#textoFeliz{
+  position:absolute;
+  left:40px;
+  top:50%;
+  font-size:22px;
+  color:#ff4d6d;
+  z-index:2;
+}
+
+#contador{
+  position:absolute;
+  left:40px;
+  top:55%;
+  font-size:20px;
+  color:#c9184a;
+  z-index:2;
+}
+
+#nombre{
+  position:absolute;
+  top:8%;
+  width:100%;
+  text-align:center;
+  font-size:60px;
+  letter-spacing:5px;
+  color:#ff4d6d;
+  text-shadow:0 0 15px #ff4d6d,
+              0 0 30px #ff006e,
+              0 0 60px #ff85a1;
+  animation:brillo 2s infinite alternate;
+}
+
+@keyframes brillo{
+  from{transform:scale(1);}
+  to{transform:scale(1.05);}
+}
+
+button{
+  position:absolute;
+  padding:10px 20px;
+  font-size:18px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  z-index:2;
+}
+
+#si{ left:40px; top:65%; background:#ff4d6d; color:white;}
+#obvio{ left:170px; top:65%; background:#ff85a1; color:white;}
+#no{ left:330px; top:65%; background:#444; color:white;}
+
+canvas{ display:block; }
+</style>
+</head>
+<body>
+
+<div id="nombre">Valentina 💖</div>
+<div id="frase">Desde que llegaste a mi vida, todo explota y es distinto… contigo cada día es mi estación favorita 🌸💞</div>
+<div id="mensaje">¿Quieres ser mi San Valentín?</div>
+<div id="textoFeliz">Soy tan feliz hace...</div>
+<div id="contador"></div>
+
+<button id="si">Sí 💖</button>
+<button id="obvio">Obvio 😍</button>
+<button id="no">No 😢</button>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let dotY=0;
+let centerY=canvas.height/2;
+let centerX=canvas.width/2;
+let growing=false;
+let hearts=[];
+let exploded=false;
+
+function drawDot(){
+ ctx.beginPath();
+ ctx.arc(centerX,dotY,6,0,Math.PI*2);
+ ctx.fillStyle="#ff4d6d";
+ ctx.fill();
+}
+
+function explodeHearts(){
+ const colors=["#ff4d6d","#ff85a1","#ff006e","#ffb3c6","#c9184a"];
+ for(let i=0;i<300;i++){
+  hearts.push({
+   x:centerX,
+   y:centerY,
+   angle:Math.random()*Math.PI*2,
+   speed:Math.random()*6+2,
+   size:8+Math.random()*14,
+   color:colors[Math.floor(Math.random()*colors.length)],
+   friction:0.985,
+   pulse:Math.random()*3,
+   alpha:1
+  });
+ }
+}
+
+function drawHeart(h){
+ let s=h.size+Math.sin(h.pulse)*2;
+ ctx.globalAlpha=h.alpha;
+ ctx.fillStyle=h.color;
+ ctx.beginPath();
+ ctx.moveTo(h.x,h.y);
+ ctx.bezierCurveTo(h.x,h.y-s/2,h.x-s,h.y-s/2,h.x-s,h.y);
+ ctx.bezierCurveTo(h.x-s,h.y+s/2,h.x,h.y+s,h.x,h.y+s*1.5);
+ ctx.bezierCurveTo(h.x,h.y+s,h.x+s,h.y+s/2,h.x+s,h.y);
+ ctx.bezierCurveTo(h.x+s,h.y-s/2,h.x,h.y-s/2,h.x,h.y);
+ ctx.fill();
+ ctx.globalAlpha=1;
+ h.pulse+=0.08;
+}
+
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ if(!growing){
+  if(dotY<centerY){
+   dotY+=3;
+   drawDot();
+  }else{
+   growing=true;
+   if(!exploded){
+    explodeHearts();
+    exploded=true;
+   }
+  }
+ }
+
+ hearts.forEach(h=>{
+  h.x+=Math.cos(h.angle)*h.speed;
+  h.y+=Math.sin(h.angle)*h.speed;
+  h.speed*=h.friction;
+
+  if(h.speed < 0.5){
+    h.alpha -= 0.01;
+  }
+
+  drawHeart(h);
+ });
+
+ hearts=hearts.filter(h=>h.alpha>0);
+
+ requestAnimationFrame(animate);
+}
+animate();
+
+/* CRONÓMETRO */
+const startDate = new Date("2024-12-25T00:00:00");
+
+function updateCounterContinuous(){
+ const now = new Date();
+ const diff = now - startDate;
+
+ const totalDays = diff / (1000*60*60*24);
+
+ const days = Math.floor(totalDays);
+ const hoursDecimal = (totalDays - days) * 24;
+ const hours = Math.floor(hoursDecimal);
+ const minutesDecimal = (hoursDecimal - hours) * 60;
+ const minutes = Math.floor(minutesDecimal);
+ const seconds = (minutesDecimal - minutes) * 60;
+
+ document.getElementById("contador").innerHTML =
+  days + " Días " +
+  hours + "h " +
+  minutes + "m " +
+  seconds.toFixed(2) + "s 💞";
+
+ requestAnimationFrame(updateCounterContinuous);
+}
+updateCounterContinuous();
+
+/* BOTÓN QUE HUYE */
+document.getElementById("no").addEventListener("mouseover",e=>{
+ e.target.style.left=Math.random()*window.innerWidth+"px";
+ e.target.style.top=Math.random()*window.innerHeight+"px";
+});
+
+document.getElementById("si").onclick=()=>{
+ alert("Sabía que dirías que sí 💘✨");
+};
+
+document.getElementById("obvio").onclick=()=>{
+ alert("TE AMOO 😍💕");
+};
+</script>
+
+</body>
+</html>
