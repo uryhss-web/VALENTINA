@@ -1,0 +1,21 @@
+function drawTree(){
+
+ let centerX = canvas.width/2;
+ let baseY = ground;
+
+ // Tronco más natural (ancho abajo)
+ ctx.fillStyle="#5a2d0c";
+ ctx.beginPath();
+ ctx.moveTo(centerX-35, baseY);
+ ctx.bezierCurveTo(centerX-50, baseY-80, centerX-25, baseY-180, centerX-10, baseY-260);
+ ctx.lineTo(centerX+10, baseY-260);
+ ctx.bezierCurveTo(centerX+25, baseY-180, centerX+50, baseY-80, centerX+35, baseY);
+ ctx.closePath();
+ ctx.fill();
+
+ // Ramas principales
+ drawBranch(centerX, baseY-260, -0.9, 140, 7);
+ drawBranch(centerX, baseY-260, -0.3, 160, 7);
+ drawBranch(centerX, baseY-260, 0.3, 160, 7);
+ drawBranch(centerX, baseY-260, 0.9, 140, 7);
+}
